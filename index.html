@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radynox TrustStack™ - Development Phase 1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/4.5.0/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9fafb;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 15px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+        
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .feature-card p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        .demo-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .demo-section h2 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            text-align: center;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .signature-pad-container {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+            height: 250px;
+            touch-action: none;
+        }
+        
+        .signature-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .pdf-viewer {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            height: 300px;
+            overflow: auto;
+            margin-bottom: 15px;
+            position: relative;
+            background-color: #f9fafb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .signature-field {
+            position: absolute;
+            border: 2px dashed var(--primary);
+            background-color: rgba(37, 99, 235, 0.1);
+            cursor: move;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 5px;
+            touch-action: none;
+        }
+        
+        .qr-code {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        #qrcode, #verify-qrcode {
+            margin: 10px 0;
+            padding: 8px;
+            background-color: white;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .status.verified {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #065f46;
+        }
+        
+        .status.pending {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #92400e;
+        }
+        
+        .status.invalid {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #991b1b;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .confidential {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header-content {
+                flex-direction: row;
+                text-align: left;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            nav {
+                position: fixed;
+                top: 60px;
+                right: -100%;
+                width: 70%;
+                height: calc(100vh - 60px);
+                background: var(--primary-dark);
+                transition: right 0.3s ease;
+                z-index: 99;
+            }
+            
+            nav.active {
+                right: 0;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                padding: 20px;
+            }
+            
+            nav ul li {
+                margin: 10px 0;
+            }
+            
+            nav ul li a {
+                display: block;
+                padding: 12px 15px;
+                border-radius: 6px;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .feature-card {
+                padding: 15px;
+            }
+            
+            .feature-icon {
+                font-size: 2rem;
+            }
+            
+            .demo-section {
+                padding: 15px;
+            }
+            
+            .demo-section h2 {
+                font-size: 1.4rem;
+            }
+            
+            .tab {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .signature-pad-container {
+                height: 200px;
+            }
+            
+            .pdf-viewer {
+                height: 250px;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+                flex: 1;
+                min-width: 120px;
+            }
+            
+            .signature-actions {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 18px;
+            }
+            
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+            
+            .hero p {
+                font-size: 0.95rem;
+            }
+            
+            .feature-card h3 {
+                font-size: 1.1rem;
+            }
+            
+            .feature-card p {
+                font-size: 0.9rem;
+            }
+            
+            .tab {
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .signature-pad-container {
+                height: 180px;
+            }
+            
+            .pdf-viewer {
+                height: 220px;
+            }
+            
+            .btn {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+                min-width: 100px;
+            }
+        }
+        
+        /* High-resolution devices */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1300px;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            header, footer, .signature-actions, .tabs {
+                display: none !important;
+            }
+            
+            .container {
+                width: 100%;
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .tab-content {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <span class="logo-icon">🔏</span>
+                Radynox TrustStack™
+            </div>
+            <button class="mobile-menu-btn" id="mobile-menu">☰</button>
+            <nav id="nav">
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#demo">Demo</a></li>
+                    <li><a href="#verify">Verify</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Stamp. Sign. Seal. Verify. Anywhere.</h1>
+            <p>Secure digital signatures with advanced encryption and verification technology</p>
+        </section>
+
+        <section id="features" class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🖋️</div>
+                <h3>Signature Capture</h3>
+                <p>Pressure-sensitive drawing with undo/redo capabilities for natural signing experience.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>PDF Upload & Sign</h3>
+                <p>Upload PDF documents and place signatures precisely where needed with overlay tools.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI Field Detection</h3>
+                <p>Intelligent detection of signature fields using advanced machine learning algorithms.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3>Encryption</h3>
+                <p>AES-256 encryption to ensure your documents and signatures remain secure and tamper-proof.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>QR Verification</h3>
+                <p>Generate and scan QR codes for instant signature verification and authenticity confirmation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Offline Mode</h3>
+                <p>Work without internet connection and sync when connectivity is restored.</p>
+            </div>
+        </section>
+
+        <section id="demo" class="demo-section">
+            <h2>Interactive Demo</h2>
+            <div class="tabs">
+                <div class="tab active" data-tab="sign">Sign Document</div>
+                <div class="tab" data-tab="verify">Verify Signature</div>
+                <div class="tab" data-tab="settings">Settings</div>
+            </div>
+
+            <div class="tab-content active" id="sign-tab">
+                <div class="pdf-viewer">
+                    <p>PDF preview will appear here. Drag and drop signature fields where needed.</p>
+                    <div class="signature-field" style="top: 100px; left: 100px; width: 200px; height: 50px;">
+                        Sign Here
+                    </div>
+                </div>
+                
+                <div class="signature-actions">
+                    <button class="btn btn-primary" id="detect-fields">AI Detect Fields</button>
+                    <button class="btn btn-primary" id="add-field">Add Field</button>
+                    <button class="btn btn-secondary" id="clear-fields">Clear All</button>
+                </div>
+                
+                <h3>Draw Your Signature</h3>
+                <div class="signature-pad-container">
+                    <canvas id="signature-canvas"></canvas>
+                </div>
+                
+                <div class="signature-actions">
+                    <button class="btn btn-primary" id="save-signature">Save</button>
+                    <button class="btn btn-secondary" id="undo">Undo</button>
+                    <button class="btn btn-secondary" id="redo">Redo</button>
+                    <button class="btn btn-danger" id="clear">Clear</button>
+                </div>
+                
+                <div class="signature-actions">
+                    <button class="btn btn-primary" id="encrypt-doc">Encrypt</button>
+                    <button class="btn btn-primary" id="generate-qr">QR Code</button>
+                    <button class="btn btn-primary" id="save-pdf">Save PDF</button>
+                </div>
+                
+                <div class="qr-code">
+                    <h3>Verification QR Code</h3>
+                    <div id="qrcode"></div>
+                    <p>Scan this code to verify the authenticity of this document</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="verify-tab">
+                <h3>Verify Signature</h3>
+                <p>Upload a signed document or scan a QR code to verify its authenticity</p>
+                
+                <div class="signature-actions">
+                    <button class="btn btn-primary" id="upload-verify">Upload</button>
+                    <button class="btn btn-primary" id="scan-qr">Scan QR</button>
+                </div>
+                
+                <div class="status verified">
+                    <h4>Signature Valid</h4>
+                    <p>This document was signed by John Doe on June 10, 2023 at 14:30 UTC</p>
+                    <p>Document hash: 7c6b02d1a42b7d4f5e89c1f32b8c76a3e...</p>
+                </div>
+                
+                <div class="qr-code">
+                    <h3>QR Verification</h3>
+                    <div id="verify-qrcode"></div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="settings-tab">
+                <h3>Settings</h3>
+                <p>Configure your Radynox TrustStack experience</p>
+                
+                <div style="margin: 20px 0;">
+                    <h4>Encryption Settings</h4>
+                    <div style="margin: 10px 0;">
+                        <input type="checkbox" id="encryption-enabled" checked>
+                        <label for="encryption-enabled">Enable AES-256 Encryption</label>
+                    </div>
+                    
+                    <h4>Signature Preferences</h4>
+                    <div style="margin: 10px 0;">
+                        <input type="checkbox" id="pressure-sensitive" checked>
+                        <label for="pressure-sensitive">Pressure-sensitive Signatures</label>
+                    </div>
+                    
+                    <h4>Sync Options</h4>
+                    <div style="margin: 10px 0;">
+                        <input type="checkbox" id="offline-mode" checked>
+                        <label for="offline-mode">Enable Offline Mode</label>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <input type="checkbox" id="auto-sync" checked>
+                        <label for="auto-sync">Auto-sync when Online</label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary">Save Settings</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <p>Radynox TrustStack™ - Secure Digital Signatures</p>
+            <p class="confidential">Radynox Confidential - Internal Use Only</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobile-menu');
+        const nav = document.getElementById('nav');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target) && e.target !== mobileMenuBtn) {
+                nav.classList.remove('active');
+            }
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.getAttribute('data-tab') + '-tab').classList.add('active');
+            });
+        });
+
+        // Initialize signature pad
+        const canvas = document.getElementById('signature-canvas');
+        
+        // Set canvas size based on container
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+        
+        // Initial resize
+        resizeCanvas();
+        
+        // Resize on window resize
+        window.addEventListener('resize', resizeCanvas);
+        
+        const ctx = canvas.getContext('2d');
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#000';
+        
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let history = [];
+        let historyStep = -1;
+        
+        // Drawing functions
+        function startDrawing(e) {
+            drawing = true;
+            const rect = canvas.getBoundingClientRect();
+            
+            // Get coordinates based on event type
+            if (e.type.includes('touch')) {
+                lastX = e.touches[0].clientX - rect.left;
+                lastY = e.touches[0].clientY - rect.top;
+            } else {
+                lastX = e.clientX - rect.left;
+                lastY = e.clientY - rect.top;
+            }
+            
+            // Begin a new path
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+        }
+        
+        function draw(e) {
+            if (!drawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            let currentX, currentY;
+            
+            // Get coordinates based on event type
+            if (e.type.includes('touch')) {
+                currentX = e.touches[0].clientX - rect.left;
+                currentY = e.touches[0].clientY - rect.top;
+            } else {
+                currentX = e.clientX - rect.left;
+                currentY = e.clientY - rect.top;
+            }
+            
+            // Draw line
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+            
+            lastX = currentX;
+            lastY = currentY;
+        }
+        
+        function stopDrawing() {
+            if (drawing) {
+                saveState();
+                drawing = false;
+            }
+        }
+        
+        // Save canvas state to history
+        function saveState() {
+            if (historyStep < history.length - 1) {
+                history = history.slice(0, historyStep + 1);
+            }
+            history.push(canvas.toDataURL());
+            historyStep = history.length - 1;
+        }
+        
+        // Undo/Redo functionality
+        function undo() {
+            if (historyStep > 0) {
+                historyStep--;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = history[historyStep];
+            }
+        }
+        
+        function redo() {
+            if (historyStep < history.length - 1) {
+                historyStep++;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = history[historyStep];
+            }
+        }
+        
+        // Clear canvas
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            saveState();
+        }
+        
+        // Event listeners for drawing
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        // Touch events for mobile devices
+        canvas.addEventListener('touchstart', e => {
+            e.preventDefault();
+            startDrawing(e);
+        });
+        
+        canvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            draw(e);
+        });
+        
+        canvas.addEventListener('touchend', e => {
+            e.preventDefault();
+            stopDrawing();
+        });
+        
+        // Button event listeners
+        document.getElementById('undo').addEventListener('click', undo);
+        document.getElementById('redo').addEventListener('click', redo);
+        document.getElementById('clear').addEventListener('click', clearCanvas);
+        
+        document.getElementById('save-signature').addEventListener('click', () => {
+            alert('Signature saved successfully!');
+        });
+        
+        document.getElementById('encrypt-doc').addEventListener('click', () => {
+            alert('Document encrypted with AES-256 encryption.');
+        });
+        
+        document.getElementById('generate-qr').addEventListener('click', () => {
+            // Simulate QR code generation
+            document.getElementById('qrcode').innerHTML = '';
+            QRCode.toCanvas(document.getElementById('qrcode'), 'https://verify.radynox.com/doc-12345', {
+                width: 150,
+                margin: 1,
+                color: {
+                    dark: '#2563eb',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) console.error(error);
+            });
+        });
+        
+        document.getElementById('save-pdf').addEventListener('click', () => {
+            alert('Signed PDF saved successfully!');
+        });
+        
+        document.getElementById('detect-fields').addEventListener('click', () => {
+            alert('AI detection complete. Signature fields identified.');
+        });
+        
+        document.getElementById('add-field').addEventListener('click', () => {
+            alert('New signature field added. Drag to position.');
+        });
+        
+        document.getElementById('clear-fields').addEventListener('click', () => {
+            alert('All signature fields cleared.');
+        });
+        
+        // Generate a QR code for verification tab on load
+        window.onload = function() {
+            QRCode.toCanvas(document.getElementById('verify-qrcode'), 'https://verify.radynox.com/doc-12345', {
+                width: 150,
+                margin: 1,
+                color: {
+                    dark: '#10b981',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) console.error(error);
+            });
+        };
+    </script>
+</body>
+</html>
